@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.ysk.stepmove.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "stepmove.refmap.json",
+  "mixins": [
+  ],
+  "server": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+	}
+}
