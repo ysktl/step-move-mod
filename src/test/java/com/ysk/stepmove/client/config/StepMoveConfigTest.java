@@ -1,5 +1,6 @@
 package com.ysk.stepmove.client.config;
 
+import com.ysk.stepmove.client.StepDirection;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -9,87 +10,88 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StepMoveConfigTest {
 	@TempDir
 	Path dir;
 
-	@Test
-	void missingFileGivesDefaults() {
-		StepMoveConfig config = StepMoveConfig.read(dir.resolve("none.json"));
-		assertEquals(300, config.doubleTapTimeout);
-		assertEquals(5.0, config.keyStepConfigs.stepW.strength);
+	private StepMoveConfig read(String json) throws IOException {
+		Path file = dir.resolve("config.json");
+		Files.writeString(file, json);
+		return StepMoveConfig.read(file);
 	}
 
 	@Test
-	void readsFileWrittenBy13x() throws IOException {
-		Path file = dir.resolve("old.json");
-		Files.writeString(file, """
-				{
-				  "keyStepConfigs": {
-				    "stepW": {"enabled": false, "strength": 7.5},
-				    "stepA": {"enabled": true, "strength": 1.0},
-				    "stepS": {"enabled": true, "strength": 2.0},
-				    "stepD": {"enabled": true, "strength": 3.0}
-				  },
-				  "doubleTapTimeout": 400,
-				  "holdPreventionTime": 120,
-				  "disableWhileSneaking": false,
-				  "disableInAir": true,
-				  "enableInCreative": false
-				}
-				""");
-		StepMoveConfig config = StepMoveConfig.read(file);
-		assertFalse(config.keyStepConfigs.stepW.enabled);
-		assertEquals(7.5, config.keyStepConfigs.stepW.strength);
-		assertEquals(400, config.doubleTapTimeout);
-		assertEquals(120, config.holdPreventionTime);
-		assertFalse(config.disableWhileSneaking);
-		assertFalse(config.enableInCreative);
+	void missingFileGivesDefaults() {
+		StepMoveConfig config = StepMoveConfig.read(dir.resolve("none.json"));
+		assertEquals(300, config.maxTapIntervalMs);
+		assertEquals(100, config.minTapIntervalMs);
+		assertEquals(5.0, config.forward.strength);
+		assertEquals(4.0, config.left.strength);
+		assertEquals(10.0, config.back.strength);
+		assertEquals(4.0, config.right.strength);
+	}
+
+	@Test
+	void stepLooksUpEachDirection() {
+		StepMoveConfig config = new StepMoveConfig();
+		assertSame(config.forward, config.step(StepDirection.FORWARD));
+		assertSame(config.left, config.step(StepDirection.LEFT));
+		assertSame(config.back, config.step(StepDirection.BACK));
+		assertSame(config.right, config.step(StepDirection.RIGHT));
 	}
 
 	@Test
 	void missingKeysKeepDefaults() throws IOException {
-		Path file = dir.resolve("partial.json");
-		Files.writeString(file, "{\"keyStepConfigs\": {\"stepW\": null}, \"disableInAir\": false}");
-		StepMoveConfig config = StepMoveConfig.read(file);
-		assertEquals(5.0, config.keyStepConfigs.stepW.strength);
-		assertEquals(10.0, config.keyStepConfigs.stepS.strength);
-		assertEquals(300, config.doubleTapTimeout);
+		StepMoveConfig config = read("{\"forward\": null, \"left\": {\"strength\": 2}, \"disableInAir\": false}");
+		assertEquals(5.0, config.forward.strength);
+		assertTrue(config.left.enabled);
+		assertEquals(2.0, config.left.strength);
+		assertEquals(10.0, config.back.strength);
+		assertEquals(300, config.maxTapIntervalMs);
 		assertFalse(config.disableInAir);
 		assertTrue(config.disableWhileSneaking);
 	}
 
 	@Test
 	void outOfRangeValuesAreClamped() throws IOException {
-		Path file = dir.resolve("range.json");
-		Files.writeString(file, "{\"keyStepConfigs\": {\"stepA\": {\"enabled\": true, \"strength\": 99}}, "
-				+ "\"doubleTapTimeout\": 5, \"holdPreventionTime\": 9999}");
-		StepMoveConfig config = StepMoveConfig.read(file);
-		assertEquals(StepMoveConfig.MAX_STRENGTH, config.keyStepConfigs.stepA.strength);
-		assertEquals(StepMoveConfig.MIN_DOUBLE_TAP_TIMEOUT, config.doubleTapTimeout);
-		assertEquals(StepMoveConfig.MAX_HOLD_PREVENTION, config.holdPreventionTime);
+		StepMoveConfig config = read("{\"left\": {\"enabled\": true, \"strength\": 99}, "
+				+ "\"back\": {\"strength\": -3}, \"maxTapIntervalMs\": 5000, \"minTapIntervalMs\": 1}");
+		assertEquals(StepMoveConfig.MAX_STRENGTH, config.left.strength);
+		assertEquals(StepMoveConfig.MIN_STRENGTH, config.back.strength);
+		assertEquals(StepMoveConfig.MAX_TAP_INTERVAL_HIGHEST, config.maxTapIntervalMs);
+		assertEquals(StepMoveConfig.MIN_TAP_INTERVAL_LOWEST, config.minTapIntervalMs);
+	}
+
+	@Test
+	void tapWindowIsNeverEmpty() throws IOException {
+		StepMoveConfig config = read("{\"maxTapIntervalMs\": 150, \"minTapIntervalMs\": 400}");
+		assertEquals(400, config.minTapIntervalMs);
+		assertEquals(400, config.maxTapIntervalMs);
 	}
 
 	@Test
 	void brokenJsonFallsBackToDefaults() throws IOException {
-		Path file = dir.resolve("broken.json");
-		Files.writeString(file, "{ not json");
-		assertEquals(300, StepMoveConfig.read(file).doubleTapTimeout);
-		Files.writeString(file, "");
-		assertEquals(300, StepMoveConfig.read(file).doubleTapTimeout);
+		assertEquals(300, read("{ not json").maxTapIntervalMs);
+		assertEquals(300, read("").maxTapIntervalMs);
+		assertEquals(300, read("[1, 2]").maxTapIntervalMs);
 	}
 
 	@Test
 	void writeThenReadRoundTrips() {
 		Path file = dir.resolve("sub/config.json");
 		StepMoveConfig config = new StepMoveConfig();
-		config.keyStepConfigs.stepD.strength = 6.25;
+		config.right.strength = 6.25;
+		config.back.enabled = false;
 		config.enableInCreative = false;
 		StepMoveConfig.write(file, config);
+		StepMoveConfig.write(file, config); // overwriting an existing file works too
 		StepMoveConfig read = StepMoveConfig.read(file);
-		assertEquals(6.25, read.keyStepConfigs.stepD.strength);
+		assertEquals(6.25, read.right.strength);
+		assertFalse(read.back.enabled);
 		assertFalse(read.enableInCreative);
+		assertFalse(Files.exists(file.resolveSibling("config.json.tmp")));
 	}
 }

@@ -27,33 +27,33 @@ final class StepMoveConfigScreen {
 		ConfigCategory keys = builder.getOrCreateCategory(Component.translatable("stepmove.config.category.keys"));
 		for (StepDirection direction : StepDirection.values()) {
 			String name = direction.name().toLowerCase(Locale.ROOT);
-			StepMoveConfig.KeyStepConfig key = direction.config(config);
-			StepMoveConfig.KeyStepConfig fallback = direction.config(defaults);
+			StepMoveConfig.Step step = config.step(direction);
+			StepMoveConfig.Step fallback = defaults.step(direction);
 			keys.addEntry(entries
-					.startBooleanToggle(Component.translatable("stepmove.config.enabled." + name), key.enabled)
+					.startBooleanToggle(Component.translatable("stepmove.config.enabled." + name), step.enabled)
 					.setDefaultValue(fallback.enabled)
-					.setSaveConsumer(v -> key.enabled = v)
+					.setSaveConsumer(v -> step.enabled = v)
 					.build());
 			keys.addEntry(entries
-					.startDoubleField(Component.translatable("stepmove.config.strength." + name), key.strength)
+					.startDoubleField(Component.translatable("stepmove.config.strength." + name), step.strength)
 					.setMin(StepMoveConfig.MIN_STRENGTH).setMax(StepMoveConfig.MAX_STRENGTH)
 					.setDefaultValue(fallback.strength)
-					.setSaveConsumer(v -> key.strength = v)
+					.setSaveConsumer(v -> step.strength = v)
 					.build());
 		}
 
 		ConfigCategory general = builder.getOrCreateCategory(Component.translatable("stepmove.config.category.general"));
 		general.addEntry(entries
-				.startLongField(Component.translatable("stepmove.config.doubleTapTimeout"), config.doubleTapTimeout)
-				.setMin(StepMoveConfig.MIN_DOUBLE_TAP_TIMEOUT).setMax(StepMoveConfig.MAX_DOUBLE_TAP_TIMEOUT)
-				.setDefaultValue(defaults.doubleTapTimeout)
-				.setSaveConsumer(v -> config.doubleTapTimeout = v)
+				.startLongField(Component.translatable("stepmove.config.maxTapInterval"), config.maxTapIntervalMs)
+				.setMin(StepMoveConfig.MAX_TAP_INTERVAL_LOWEST).setMax(StepMoveConfig.MAX_TAP_INTERVAL_HIGHEST)
+				.setDefaultValue(defaults.maxTapIntervalMs)
+				.setSaveConsumer(v -> config.maxTapIntervalMs = v)
 				.build());
 		general.addEntry(entries
-				.startLongField(Component.translatable("stepmove.config.holdPreventionTime"), config.holdPreventionTime)
-				.setMin(StepMoveConfig.MIN_HOLD_PREVENTION).setMax(StepMoveConfig.MAX_HOLD_PREVENTION)
-				.setDefaultValue(defaults.holdPreventionTime)
-				.setSaveConsumer(v -> config.holdPreventionTime = v)
+				.startLongField(Component.translatable("stepmove.config.minTapInterval"), config.minTapIntervalMs)
+				.setMin(StepMoveConfig.MIN_TAP_INTERVAL_LOWEST).setMax(StepMoveConfig.MIN_TAP_INTERVAL_HIGHEST)
+				.setDefaultValue(defaults.minTapIntervalMs)
+				.setSaveConsumer(v -> config.minTapIntervalMs = v)
 				.build());
 		general.addEntry(entries
 				.startBooleanToggle(Component.translatable("stepmove.config.disableWhileSneaking"), config.disableWhileSneaking)

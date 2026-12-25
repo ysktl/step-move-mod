@@ -19,17 +19,29 @@ public class HoverGameTest {
 		return player;
 	}
 
+	private static boolean hovering(ServerPlayer player) {
+		return player.getGravity() == 0;
+	}
+
+	private static void useBook(GameTestHelper helper, ServerPlayer player, float pitch) {
+		player.setXRot(pitch);
+		player.xRotO = pitch;
+		ItemStack book = new ItemStack(Items.BOOK);
+		player.setItemInHand(InteractionHand.MAIN_HAND, book);
+		player.gameMode.useItem(player, helper.getLevel(), book, InteractionHand.MAIN_HAND);
+	}
+
 	@GameTest
 	public void sneakingInAirStartsHoverAndMovingEndsIt(GameTestHelper helper) {
 		ServerPlayer player = playerInAir(helper);
 		player.setShiftKeyDown(true);
 		helper.startSequence()
-				.thenExecuteAfter(2, () -> helper.assertTrue(player.isNoGravity(), "sneaking in mid-air should start hovering"))
+				.thenExecuteAfter(2, () -> helper.assertTrue(hovering(player), "sneaking in mid-air should start hovering"))
 				.thenExecute(() -> {
 					player.setShiftKeyDown(false);
 					player.setPos(player.getX() + 2, player.getY(), player.getZ());
 				})
-				.thenExecuteAfter(2, () -> helper.assertTrue(!player.isNoGravity(), "moving away should end hovering"))
+				.thenExecuteAfter(2, () -> helper.assertTrue(!hovering(player), "moving away should end hovering"))
 				.thenSucceed();
 	}
 
@@ -39,7 +51,7 @@ public class HoverGameTest {
 		player.setOnGround(true);
 		player.setShiftKeyDown(true);
 		helper.startSequence()
-				.thenExecuteAfter(2, () -> helper.assertTrue(!player.isNoGravity(), "sneaking on the ground must not hover"))
+				.thenExecuteAfter(2, () -> helper.assertTrue(!hovering(player), "sneaking on the ground must not hover"))
 				.thenSucceed();
 	}
 
@@ -49,28 +61,54 @@ public class HoverGameTest {
 		player.setShiftKeyDown(true);
 		helper.startSequence()
 				.thenExecuteAfter(2, () -> player.setPos(player.getX() + 0.5, player.getY() - 0.5, player.getZ()))
-				.thenExecuteAfter(2, () -> helper.assertTrue(player.isNoGravity(), "drift under one block should keep hovering"))
+				.thenExecuteAfter(2, () -> helper.assertTrue(hovering(player), "drift under one block should keep hovering"))
 				.thenSucceed();
 	}
 
 	@GameTest
-	public void usingBookTeleportsToLookTargetAndHovers(GameTestHelper helper) {
+	public void hoverIsNotSavedWithThePlayer(GameTestHelper helper) {
 		ServerPlayer player = playerInAir(helper);
-		// Look straight up at a block placed above, so the landing point is exact.
-		player.setXRot(-90);
-		player.xRotO = -90;
-		helper.setBlock(2, 7, 2, Blocks.STONE);
+		player.setShiftKeyDown(true);
+		helper.startSequence()
+				.thenExecuteAfter(2, () -> {
+					helper.assertTrue(hovering(player), "should be hovering");
+					helper.assertTrue(!player.isNoGravity(), "hover must not use the persisted NoGravity flag");
+				})
+				.thenSucceed();
+	}
+
+	@GameTest
+	public void bookLookingUpKeepsTheHeadBelowTheCeiling(GameTestHelper helper) {
+		ServerPlayer player = playerInAir(helper);
+		helper.setBlock(2, 8, 2, Blocks.STONE);
 		Vec3 start = player.position();
-		double expectedY = helper.absoluteVec(new Vec3(0, 7 - 0.5, 0)).y;
-		ItemStack book = new ItemStack(Items.BOOK);
-		player.setItemInHand(InteractionHand.MAIN_HAND, book);
-		player.gameMode.useItem(player, helper.getLevel(), book, InteractionHand.MAIN_HAND);
+		double ceiling = helper.absoluteVec(new Vec3(0, 8, 0)).y;
+		useBook(helper, player, -90);
 		helper.startSequence()
 				.thenExecuteAfter(1, () -> {
-					helper.assertTrue(player.isNoGravity(), "player should hover after teleporting");
-					helper.assertTrue(Math.abs(player.position().y - expectedY) < 1e-6
-									&& player.position().x == start.x && player.position().z == start.z,
-							"book should teleport the player: " + start + " -> " + player.position());
+					Vec3 pos = player.position();
+					helper.assertTrue(hovering(player), "player should hover after teleporting");
+					helper.assertTrue(pos.x == start.x && pos.z == start.z && pos.y > start.y,
+							"book should move the player straight up: " + start + " -> " + pos);
+					helper.assertTrue(pos.y + player.getBbHeight() <= ceiling,
+							"head must stay below the ceiling at " + ceiling + ": " + pos);
+					helper.assertTrue(helper.getLevel().noCollision(player), "player must not be inside a block");
+				})
+				.thenSucceed();
+	}
+
+	@GameTest
+	public void bookLookingDownLandsOnTopOfTheFloor(GameTestHelper helper) {
+		ServerPlayer player = playerInAir(helper);
+		player.setPos(player.getX(), helper.absoluteVec(new Vec3(0, 6, 0)).y, player.getZ());
+		helper.setBlock(2, 1, 2, Blocks.STONE);
+		double floor = helper.absoluteVec(new Vec3(0, 2, 0)).y;
+		useBook(helper, player, 90);
+		helper.startSequence()
+				.thenExecuteAfter(1, () -> {
+					double y = player.getY();
+					helper.assertTrue(y >= floor && y < floor + 0.25, "feet should rest just above the floor at " + floor + ": " + y);
+					helper.assertTrue(helper.getLevel().noCollision(player), "player must not be inside a block");
 				})
 				.thenSucceed();
 	}

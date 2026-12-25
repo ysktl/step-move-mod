@@ -10,8 +10,8 @@
   "stepmove.config.strength.left": "左ステップの強さ",
   "stepmove.config.strength.back": "後ろステップの強さ",
   "stepmove.config.strength.right": "右ステップの強さ",
-  "stepmove.config.doubleTapTimeout": "ダブルタップ受付時間 (ms)",
-  "stepmove.config.holdPreventionTime": "最小タップ間隔 (ms)",
+  "stepmove.config.maxTapInterval": "最大タップ間隔 (ms)",
+  "stepmove.config.minTapInterval": "最小タップ間隔 (ms)",
   "stepmove.config.disableWhileSneaking": "スニーク中は無効",
   "stepmove.config.disableInAir": "空中では無効",
   "stepmove.config.enableInCreative": "クリエイティブで有効"

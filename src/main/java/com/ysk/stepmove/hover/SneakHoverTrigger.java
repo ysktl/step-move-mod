@@ -7,7 +7,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-/** Starts hovering when a player begins sneaking in mid-air. */
+/** Starts hovering on the tick a player begins sneaking in mid-air. */
 public final class SneakHoverTrigger {
 	private final HoverManager hover;
 	private final Set<UUID> sneaking = new HashSet<>();
@@ -39,8 +39,7 @@ public final class SneakHoverTrigger {
 				&& !player.onGround()
 				&& !player.isSpectator()
 				&& !player.isPassenger()
-				&& !player.isSwimming()
-				&& !player.isInLava()
+				&& !player.isInLiquid()
 				&& !player.onClimbable()
 				&& !player.getAbilities().flying;
 	}

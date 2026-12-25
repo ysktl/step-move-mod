@@ -11,16 +11,16 @@ class HoverManagerTest {
 
 	@Test
 	void smallDriftKeepsHovering() {
-		assertFalse(HoverManager.hasLeftAnchor(ANCHOR, new Vec3(10.5, 64, 10.5)));
+		assertFalse(HoverManager.hasLeft(ANCHOR, new Vec3(10.5, 64, 10.5)));
 	}
 
 	@Test
 	void verticalMovementDoesNotRelease() {
-		assertFalse(HoverManager.hasLeftAnchor(ANCHOR, new Vec3(10, 70, 10)));
+		assertFalse(HoverManager.hasLeft(ANCHOR, new Vec3(10, 70, 10)));
 	}
 
 	@Test
 	void movingOneBlockReleases() {
-		assertTrue(HoverManager.hasLeftAnchor(ANCHOR, new Vec3(11, 64, 10)));
+		assertTrue(HoverManager.hasLeft(ANCHOR, new Vec3(11, 64, 10)));
 	}
 }

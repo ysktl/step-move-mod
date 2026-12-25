@@ -10,8 +10,8 @@
   "stepmove.config.strength.left": "Left Step Strength",
   "stepmove.config.strength.back": "Back Step Strength",
   "stepmove.config.strength.right": "Right Step Strength",
-  "stepmove.config.doubleTapTimeout": "Double Tap Timeout (ms)",
-  "stepmove.config.holdPreventionTime": "Minimum Tap Interval (ms)",
+  "stepmove.config.maxTapInterval": "Maximum Tap Interval (ms)",
+  "stepmove.config.minTapInterval": "Minimum Tap Interval (ms)",
   "stepmove.config.disableWhileSneaking": "Disable While Sneaking",
   "stepmove.config.disableInAir": "Disable In Air",
   "stepmove.config.enableInCreative": "Enable In Creative"

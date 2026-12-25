@@ -7,13 +7,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.Optional;
 
 /** Right-clicking a book teleports the player toward where they look, then hovers them there. */
 public final class BookTeleport {
 	static final double MAX_DISTANCE = 100.0;
-	/** Distance kept back from the hit surface so the player does not land inside it. */
-	static final double SURFACE_OFFSET = 0.5;
 
 	private final HoverManager hover;
 
@@ -26,20 +27,27 @@ public final class BookTeleport {
 		if (level.isClientSide()) return InteractionResult.SUCCESS;
 		if (!(player instanceof ServerPlayer serverPlayer) || serverPlayer.isSpectator()) return InteractionResult.PASS;
 
-		Vec3 target = findTarget(serverPlayer);
-		serverPlayer.teleportTo(target.x, target.y, target.z);
-		hover.start(serverPlayer, target);
-		HoverManager.playSound(serverPlayer, true);
+		Optional<Vec3> landing = findLanding(serverPlayer);
+		if (landing.isEmpty()) return InteractionResult.FAIL;
+		Vec3 feet = landing.get();
+
+		serverPlayer.stopRiding();
+		serverPlayer.teleportTo(feet.x, feet.y, feet.z);
+		hover.start(serverPlayer, feet);
+		HoverEffects.teleported(serverPlayer);
 		return InteractionResult.SUCCESS;
 	}
 
-	private static Vec3 findTarget(ServerPlayer player) {
+	private static Optional<Vec3> findLanding(ServerPlayer player) {
 		Vec3 eye = player.getEyePosition();
-		Vec3 direction = player.getViewVector(1.0f);
+		Vec3 end = eye.add(player.getViewVector(1.0f).scale(MAX_DISTANCE));
 		Vec3 hit = player.level().clip(new ClipContext(
-				eye, eye.add(direction.scale(MAX_DISTANCE)),
-				ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player
+				eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player
 		)).getLocation();
-		return hit.subtract(direction.scale(SURFACE_OFFSET));
+
+		AABB body = player.getBoundingBox();
+		Vec3 feetNow = player.position();
+		return LandingSearch.find(eye, hit, player.getEyeHeight(), player.getBbHeight(),
+				feet -> player.level().noCollision(player, body.move(feet.subtract(feetNow))));
 	}
 }
