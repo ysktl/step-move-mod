@@ -1,0 +1,18 @@
+{
+  "stepmove.config.title": "Step Move Config",
+  "stepmove.config.category.keys": "Key Settings",
+  "stepmove.config.category.general": "General Settings",
+  "stepmove.config.enabled.forward": "Enable Forward Step",
+  "stepmove.config.enabled.left": "Enable Left Step",
+  "stepmove.config.enabled.back": "Enable Back Step",
+  "stepmove.config.enabled.right": "Enable Right Step",
+  "stepmove.config.strength.forward": "Forward Step Strength",
+  "stepmove.config.strength.left": "Left Step Strength",
+  "stepmove.config.strength.back": "Back Step Strength",
+  "stepmove.config.strength.right": "Right Step Strength",
+  "stepmove.config.doubleTapTimeout": "Double Tap Timeout (ms)",
+  "stepmove.config.holdPreventionTime": "Minimum Tap Interval (ms)",
+  "stepmove.config.disableWhileSneaking": "Disable While Sneaking",
+  "stepmove.config.disableInAir": "Disable In Air",
+  "stepmove.config.enableInCreative": "Enable In Creative"
+}

@@ -1,0 +1,18 @@
+{
+  "stepmove.config.title": "Step Move 設定",
+  "stepmove.config.category.keys": "キー設定",
+  "stepmove.config.category.general": "一般設定",
+  "stepmove.config.enabled.forward": "前ステップを有効化",
+  "stepmove.config.enabled.left": "左ステップを有効化",
+  "stepmove.config.enabled.back": "後ろステップを有効化",
+  "stepmove.config.enabled.right": "右ステップを有効化",
+  "stepmove.config.strength.forward": "前ステップの強さ",
+  "stepmove.config.strength.left": "左ステップの強さ",
+  "stepmove.config.strength.back": "後ろステップの強さ",
+  "stepmove.config.strength.right": "右ステップの強さ",
+  "stepmove.config.doubleTapTimeout": "ダブルタップ受付時間 (ms)",
+  "stepmove.config.holdPreventionTime": "最小タップ間隔 (ms)",
+  "stepmove.config.disableWhileSneaking": "スニーク中は無効",
+  "stepmove.config.disableInAir": "空中では無効",
+  "stepmove.config.enableInCreative": "クリエイティブで有効"
+}
