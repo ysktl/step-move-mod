@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## [2.0.1] - 2026-12-26
+
+### Fixed
+- The mod metadata (`fabric.mod.json`) declared the license as MIT. It now says CC0-1.0, matching the `LICENSE` file shipped in the jar.
+
 ## [2.0.0] - 2026-12-26
 
 ### Breaking
