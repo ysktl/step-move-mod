@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 @SuppressWarnings("removal") // No non-deprecated way to get a ticked mock ServerPlayer yet.
@@ -53,17 +54,22 @@ public class HoverGameTest {
 	}
 
 	@GameTest
-	public void usingBookTeleportsForwardAndHovers(GameTestHelper helper) {
+	public void usingBookTeleportsToLookTargetAndHovers(GameTestHelper helper) {
 		ServerPlayer player = playerInAir(helper);
+		// Look straight up at a block placed above, so the landing point is exact.
+		player.setXRot(-90);
+		player.xRotO = -90;
+		helper.setBlock(2, 7, 2, Blocks.STONE);
 		Vec3 start = player.position();
+		double expectedY = helper.absoluteVec(new Vec3(0, 7 - 0.5, 0)).y;
 		ItemStack book = new ItemStack(Items.BOOK);
 		player.setItemInHand(InteractionHand.MAIN_HAND, book);
 		player.gameMode.useItem(player, helper.getLevel(), book, InteractionHand.MAIN_HAND);
 		helper.startSequence()
 				.thenExecuteAfter(1, () -> {
 					helper.assertTrue(player.isNoGravity(), "player should hover after teleporting");
-					// The ray stops at the test structure's bounds, so only check that it moved away.
-					helper.assertTrue(player.position().subtract(start).horizontalDistance() > 3,
+					helper.assertTrue(Math.abs(player.position().y - expectedY) < 1e-6
+									&& player.position().x == start.x && player.position().z == start.z,
 							"book should teleport the player: " + start + " -> " + player.position());
 				})
 				.thenSucceed();
