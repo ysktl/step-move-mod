@@ -1,6 +1,27 @@
 # CHANGELOG
 
-## Unreleased
+## [1.4.0] - 2026-12-25
+
+### Changed
+- Supports Minecraft 26.2, 26.3 and 26.4 (one jar per version). Requires Java 25 and Fabric Loader 0.20.1.
+- Ported from Yarn to Mojang names, and updated Fabric API, Cloth Config, Mod Menu, Loom and Gradle to the latest versions.
+- Step uses your movement key bindings instead of the physical W/A/S/D keys.
+- Step direction uses only where you face horizontally, so looking up or down no longer weakens or breaks the step.
+- Cloth Config and Mod Menu are now optional. Without them the mod still works; edit `config/step_move_config.json` instead.
+- Config screen is translated (English, Japanese).
+- Redesigned the server side into three small parts (`HoverManager`, `SneakHoverTrigger`, `BookTeleport`).
+
+### Fixed
+- Leaving the game while hovering could save the player with gravity turned off, so they floated forever after rejoining.
+- Hover was processed once per loaded dimension each tick, and particles could spawn in the wrong dimension.
+- Using a book before the player was tracked could crash with a `NullPointerException`.
+- A quick double tap could be missed when the key was released and pressed again within one game tick.
+- Steps fired while riding a boat, horse or minecart.
+- Default values in the config screen did not match the real defaults.
+- A broken or empty config file crashed the game on start. It now falls back to defaults.
+- The config file path depended on the working directory.
+- Hover particles were blue instead of fading from magenta to cyan.
+
 
 ### [v1.0.0] - 2025-06-13
 - #### Added
@@ -65,6 +86,5 @@
 ### [v1.3.9] - 2025-06-25
 - #### Refactored
   - ##### Moderately renovated.
-    - For details, refer to [Class.puml](src/main/java/com/ysk/stepmove/event/Class.puml).
 - #### Fixed
   - Fixed the all bugs.
