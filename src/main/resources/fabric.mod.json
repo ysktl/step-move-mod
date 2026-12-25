@@ -13,7 +13,7 @@
 		"issues": "https://github.com/ysktl/step-move-mod/issues"
 	},
 	"license": "MIT",
-	"icon": "assets/step-move-mod/icon.png",
+	"icon": "assets/stepmove/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
@@ -26,6 +26,12 @@
 			"com.ysk.stepmove.client.config.ModMenuIntegration"
 		]
 	},
+	"mixins": [
+		{
+			"config": "stepmove.client.mixins.json",
+			"environment": "client"
+		}
+	],
 	"depends": {
 		"fabricloader": ">=${loader_version}",
 		"minecraft": "${minecraft_range}",

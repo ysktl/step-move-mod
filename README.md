@@ -5,8 +5,10 @@ A Fabric mod for Minecraft **26.2 and later** that adds quick movement tricks.
 | Feature | How |
 | --- | --- |
 | **Step** | Double-tap a movement key (forward / left / back / right) to dash in that direction. Uses your key bindings, so it works on any keyboard layout. |
-| **Book teleport** | Right-click with a book to teleport up to 100 blocks toward where you look. You hover where you land. |
+| **Book teleport** | Right-click with a book to teleport up to 100 blocks toward where you look. You hover where you land, never inside a block. |
 | **Hover** | Sneak in mid-air to stop and float in place. Move one block sideways to drop. |
+
+Holding a movement key never steps: only a real release and press counts as a tap, even at low frame rates.
 
 Step runs on the client. Book teleport and hover run on the server, so on a multiplayer server they need the mod installed there too.
 
@@ -27,17 +29,33 @@ Optional: install [Mod Menu](https://modrinth.com/mod/modmenu) and [Cloth Config
 
 ## Settings
 
-Settings are stored in `config/step_move_config.json`.
+Settings are stored in `config/stepmove.json`.
 
-| Setting | Default | Range |
-| --- | --- | --- |
-| Step enabled (per direction) | on | |
-| Step strength forward / left / back / right | 5 / 4 / 10 / 4 | 0–10 |
-| Double tap timeout: longest gap between taps | 300 ms | 100–1000 |
-| Minimum tap interval: shortest gap between taps | 100 ms | 50–500 |
-| Disable while sneaking | on | |
-| Disable in air | on | |
-| Enable in creative | on | |
+| Setting | JSON key | Default | Range |
+| --- | --- | --- | --- |
+| Step enabled, per direction | `forward` / `left` / `back` / `right` → `enabled` | on | |
+| Step strength, per direction | `forward` / `left` / `back` / `right` → `strength` | 5 / 4 / 10 / 4 | 0–10 |
+| Maximum tap interval: longest gap between taps | `maxTapIntervalMs` | 300 ms | 100–1000, at least the minimum |
+| Minimum tap interval: shortest gap between taps | `minTapIntervalMs` | 100 ms | 50–500 |
+| Disable while sneaking | `disableWhileSneaking` | on | |
+| Disable in air | `disableInAir` | on | |
+| Enable in creative | `enableInCreative` | on | |
+
+```json
+{
+  "forward": { "enabled": true, "strength": 5.0 },
+  "left": { "enabled": true, "strength": 4.0 },
+  "back": { "enabled": true, "strength": 10.0 },
+  "right": { "enabled": true, "strength": 4.0 },
+  "maxTapIntervalMs": 300,
+  "minTapIntervalMs": 100,
+  "disableWhileSneaking": true,
+  "disableInAir": true,
+  "enableInCreative": true
+}
+```
+
+Missing keys take their defaults, and out-of-range values are clamped.
 
 ## Develop
 
@@ -55,10 +73,16 @@ Each supported Minecraft version has a file in [`targets/`](targets) with its de
 ### Layout
 
 ```
-src/main    common + server: hover state (HoverManager), sneak trigger, book teleport
-src/client  client: double-tap detection, step velocity, config file and screen
-src/test    unit tests (JUnit)
-src/gametest  in-game tests: server (hover, teleport) and client (double-tap step)
+src/main      common + server
+  hover/HoverManager      who hovers and where; zero gravity via a transient attribute modifier
+  hover/SneakHoverTrigger starts hovering when a player begins sneaking in mid-air
+  hover/BookTeleport      book use: ray cast, then LandingSearch for a spot the body fits
+src/client    client
+  mixin/KeyMappingMixin   reports key mapping up-to-down transitions
+  StepController          transitions -> DoubleTapDetector -> step velocity (StepDirection)
+  config/                 config file and Cloth Config screen
+src/test      unit tests (JUnit)
+src/gametest  in-game tests: server (hover, teleport) and client (step, key repeat, hover sync)
 ```
 
 ### Release

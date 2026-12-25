@@ -41,7 +41,7 @@ class DoubleTapDetectorTest {
 	}
 
 	@Test
-	void pressesInTheSameTickDoNotFire() {
+	void simultaneousPressesDoNotFire() {
 		assertFalse(press(1_000));
 		assertFalse(press(1_000));
 	}

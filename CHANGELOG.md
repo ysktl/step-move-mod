@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## [2.0.0] - 2026-12-26
+
+### Breaking
+- The config file is now `config/stepmove.json` with new keys: `forward` / `left` / `back` / `right` (each `enabled`, `strength`), `maxTapIntervalMs` and `minTapIntervalMs`. The old `step_move_config.json` is no longer read; set your values again in the new file or the config screen.
+- Book teleport now moves your eye, not your feet, along the line of sight. Looking straight ahead no longer lifts you 1.6 blocks.
+- Using a book with no room to land (for example facing a wall up close) does nothing instead of teleporting into the wall.
+
+### Changed
+- Taps are read from key press events instead of being sampled once per tick, so their timing is exact.
+- Hover uses a temporary gravity attribute modifier instead of the `NoGravity` flag. It is never saved with the player, and a `NoGravity` set by commands or other mods is left alone.
+- Book teleport dismounts you first if you are riding.
+- Sneaking in water or lava no longer starts hovering.
+- The server only visits hovering players each tick, instead of every player.
+
+### Fixed
+- Holding a movement key could step on its own at low frame rates, because key-repeat events looked like taps.
+- On the client, hovering players slowly sank after starting to hover, because the gravity change reached the client one tick after the stop.
+- Book teleport put your head inside the ceiling when looking up, and your feet inside the floor when looking down.
+- An autosave or crash while hovering could save the player with gravity off.
+- A minimum tap interval above the maximum made steps impossible. The maximum is now raised to match.
+- Hover kept going after moving to another dimension at the same coordinates.
+- A crash while saving the config could leave a truncated file.
+
 ## [1.4.0] - 2026-12-25
 
 ### Changed

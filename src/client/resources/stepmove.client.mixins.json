@@ -1,0 +1,11 @@
+{
+	"required": true,
+	"package": "com.ysk.stepmove.client.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"KeyMappingMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
