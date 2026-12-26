@@ -9,7 +9,8 @@
 			"com.ysk.stepmove.gametest.HoverGameTest"
 		],
 		"fabric-client-gametest": [
-			"com.ysk.stepmove.gametest.StepClientGameTest"
+			"com.ysk.stepmove.gametest.StepClientGameTest",
+			"com.ysk.stepmove.gametest.DemoRecorder"
 		]
 	},
 	"depends": {
