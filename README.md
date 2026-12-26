@@ -8,6 +8,10 @@ A Fabric mod for Minecraft **26.2 and later** that adds quick movement tricks.
 | **Book teleport** | Right-click with a book to teleport up to 100 blocks toward where you look. You hover where you land, never inside a block. |
 | **Hover** | Sneak in mid-air to stop and float in place. Move one block sideways to drop. |
 
+| Step | Book teleport | Hover |
+| --- | --- | --- |
+| ![Double-tapping movement keys dashes forward, sideways and back](docs/step.gif) | ![Right-clicking a book teleports along the floor, then high into the sky](docs/teleport.gif) | ![Sneaking after walking off a ledge stops the fall; moving sideways drops](docs/hover.gif) |
+
 Holding a movement key never steps: only a real release and press counts as a tap, even at low frame rates.
 
 Step runs on the client. Book teleport and hover run on the server, so on a multiplayer server they need the mod installed there too.
@@ -68,6 +72,8 @@ Requires JDK 25.
 ./gradlew runClient                  # play in a development client
 ```
 
+To re-record the GIFs in [`docs/`](docs), run `scripts/record-demo.sh` (needs a display and `ffmpeg`). It plays the scripted scenes in `DemoRecorder` and saves a screenshot every tick.
+
 Each supported Minecraft version has a file in [`targets/`](targets) with its dependency versions. To support a new version, add a file there and add it to the CI matrix in [`.github/workflows/build.yml`](.github/workflows/build.yml).
 
 ### Layout
@@ -82,7 +88,8 @@ src/client    client
   StepController          transitions -> DoubleTapDetector -> step velocity (StepDirection)
   config/                 config file and Cloth Config screen
 src/test      unit tests (JUnit)
-src/gametest  in-game tests: server (hover, teleport) and client (step, key repeat, hover sync)
+src/gametest  in-game tests: server (hover, teleport) and client (step, key repeat, hover sync),
+              plus DemoRecorder for the README GIFs
 ```
 
 ### Release

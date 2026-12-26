@@ -110,3 +110,10 @@ publishing {
 		}
 	}
 }
+
+// `./gradlew runClientGameTest -PrecordDemo` also records the README demo frames (see scripts/record-demo.sh).
+tasks.named('runClientGameTest') {
+	if (providers.gradleProperty('recordDemo').isPresent()) {
+		systemProperty 'stepmove.demoFrames', layout.buildDirectory.dir('demo-frames').get().asFile.absolutePath
+	}
+}
